@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Spydy — Open source reminders with every drop</title>
+    <link rel="icon" href="images/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { theme: { extend: { colors: { ink: '#050505', hero: '#e11d2e', deepred: '#8f0d16', paper: '#fff' }, fontFamily: { display: ['Anton', 'Impact', 'sans-serif'], sans: ['DM Sans', 'Arial', 'sans-serif'] } } } }</script>
+    <style>
+        :root {
+            --i: #050505;
+            --r: #e11d2e
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            margin: 0;
+            background: #fff;
+            color: var(--i);
+            font-family: 'DM Sans', Arial, sans-serif;
+            overflow-x: hidden
+        }
+
+        .display {
+            font-family: Anton, Impact, sans-serif;
+            letter-spacing: .02em
+        }
+
+        .dots {
+            background-image: radial-gradient(circle, rgba(225, 29, 46, .24) 1.2px, transparent 1.3px);
+            background-size: 10px 10px
+        }
+
+        .web {
+            position: absolute;
+            inset: 0;
+            opacity: .16;
+            pointer-events: none;
+            background-image: linear-gradient(30deg, transparent 47%, #050505 48%, #050505 49%, transparent 50%), linear-gradient(-30deg, transparent 47%, #050505 48%, #050505 49%, transparent 50%);
+            background-size: 88px 88px;
+            mask-image: linear-gradient(#000, transparent)
+        }
+
+        .stamp,
+        .cta {
+            border: 3px solid var(--i);
+            box-shadow: 4px 4px 0 var(--i)
+        }
+
+        .stamp {
+            transform: rotate(-3deg)
+        }
+
+        .nav {
+            position: relative
+        }
+
+        .nav:after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 100%;
+            bottom: -5px;
+            height: 3px;
+            background: var(--r);
+            transition: right .2s
+        }
+
+        .nav:hover:after {
+            right: 0
+        }
+
+        .impact {
+            display: inline-block;
+            color: var(--r);
+            -webkit-text-stroke: 2px var(--i);
+            text-shadow: 4px 4px 0 var(--i);
+            transform: rotate(-3deg)
+        }
+
+        .cta {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            transition: .15s
+        }
+
+        .cta:before {
+            content: '';
+            position: absolute;
+            z-index: -1;
+            inset: 50%;
+            height: 9px;
+            width: 9px;
+            border-radius: 50%;
+            background: #fff;
+            transform: translate(-50%, -50%) scale(0);
+            transition: transform .35s
+        }
+
+        .cta:hover {
+            color: var(--i);
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0 var(--i)
+        }
+
+        .cta:hover:before {
+            transform: translate(-50%, -50%) scale(20)
+        }
+
+        .sense:hover {
+            animation: sense 1s infinite
+        }
+
+        @keyframes sense {
+            50% {
+                box-shadow: 0 0 0 7px rgba(225, 29, 46, .18)
+            }
+        }
+
+        .panel {
+            border: 4px solid var(--i);
+            box-shadow: 8px 8px 0 var(--i)
+        }
+
+        .slash-top {
+            clip-path: polygon(0 5%, 100% 0, 100% 100%, 0 100%)
+        }
+
+        .slash-bottom {
+            clip-path: polygon(0 0, 100% 0, 100% 94%, 0 100%)
+        }
+
+        .hero {
+            animation: in 1s cubic-bezier(.16, 1, .3, 1), float 4s ease-in-out 1s infinite
+        }
+
+        @keyframes in {
+            from {
+                opacity: 0;
+                transform: translate(100px, -100px) rotate(18deg)
+            }
+        }
+
+        @keyframes float {
+            50% {
+                transform: translateY(-12px) rotate(2deg)
+            }
+        }
+
+        .num {
+            display: grid;
+            place-items: center;
+            width: 62px;
+            height: 62px;
+            background: var(--r);
+            border: 3px solid var(--i);
+            box-shadow: 4px 4px 0 var(--i);
+            font: 2rem Anton, Impact, sans-serif
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(45px) rotate(2deg);
+            transition: .65s cubic-bezier(.16, 1, .3, 1)
+        }
+
+        .reveal.in {
+            opacity: 1;
+            transform: none
+        }
+
+        .card {
+            border: 3px solid var(--i);
+            box-shadow: 6px 6px 0 var(--i);
+            transition: .2s
+        }
+
+        .card:hover {
+            transform: translate(-3px, -3px);
+            box-shadow: 10px 10px 0 var(--i)
+        }
+
+        .thwip {
+            position: fixed;
+            width: 12px;
+            height: 12px;
+            border: 3px solid var(--r);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 100;
+            animation: thwip .48s ease-out forwards
+        }
+
+        @keyframes thwip {
+            to {
+                transform: translate(-50%, -50%) scale(9);
+                opacity: 0
+            }
+        }
+
+        .footer {
+            background-color: var(--i);
+            background-image: linear-gradient(30deg, transparent 48%, rgba(255, 255, 255, .2) 49%, rgba(255, 255, 255, .2) 50%, transparent 51%), linear-gradient(-30deg, transparent 48%, rgba(255, 255, 255, .2) 49%, rgba(255, 255, 255, .2) 50%, transparent 51%);
+            background-size: 88px 88px
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+
+            *,
+            *:before,
+            *:after {
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important
+            }
+
+            .reveal {
+                opacity: 1;
+                transform: none
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="relative z-20 flex items-center justify-between px-5 py-5 sm:px-10 sm:py-7"><a href="index.html"
+            class="flex items-center gap-3"><img src="images/logo.png" alt=""
+                class="h-10 w-10"><span class="display text-2xl">SPYDY</span><span
+                class="stamp hidden bg-hero px-2 py-1 text-[10px] font-bold uppercase sm:block">Open source</span></a>
+        <nav class="flex items-center gap-4 sm:gap-7"><a href="manual.html"
+                class="nav hidden text-sm font-bold sm:block">Manual</a><a href="#platforms"
+                class="nav hidden text-sm font-bold sm:block">Platforms</a><a href="https://github.com/khushichopra28/the-reminder-you-need"
+                target="_blank" rel="noopener noreferrer" class="nav text-sm font-bold">GitHub</a><button id="headerDownload"
+                class="cta sense bg-hero px-3 py-2 text-xs font-bold uppercase text-white sm:px-5 sm:text-sm">Download</button>
+        </nav>
+    </header>
+    <main>
+        <section class="dots relative overflow-hidden px-5 pb-20 pt-10 sm:px-10 sm:pb-28 sm:pt-16">
+            <div class="web"></div>
+            <div class="relative mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.1fr_.9fr]">
+                <div class="z-10 text-center lg:text-left">
+                    <p
+                        class="mb-4 inline-block bg-ink px-3 py-1 text-xs font-bold uppercase tracking-[.18em] text-white">
+                        Your wellness sidekick</p>
+                    <h1 class="display text-[clamp(4rem,10vw,8.5rem)] leading-[.86] uppercase">Satisfying<br><span
+                            class="impact">reminders</span><br>with every drop</h1>
+                    <p class="mx-auto mt-7 max-w-xl text-base font-medium leading-relaxed sm:text-lg lg:mx-0">Free, open
+                        source, and built for whatever you’re on. Pick your hero, pick a time, and let them drop in with
+                        the reminder.</p>
+                    <div class="mt-8 flex flex-col items-center gap-3 lg:items-start"><a id="primaryDownload"
+                            href="#platforms"
+                            class="cta sense inline-flex items-center bg-hero px-6 py-4 text-base font-bold uppercase text-white"><svg
+                                id="primaryIcon" class="mr-2 h-5 w-5" fill="none" stroke="currentColor" stroke-width="3"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" d="M12 3v13m0 0-4-4m4 4 4-4M5 21h14" />
+                            </svg><span id="primaryLabel">Download</span></a>
+                        <p id="otherPlatforms" class="text-xs font-bold uppercase tracking-wide">Also on other platforms
+                            — scroll down ↓</p>
+                    </div>
+                </div>
+                <div class="relative mx-auto w-full max-w-md">
+                    <div class="absolute inset-5 -rotate-6 bg-hero"></div>
+                    <div class="relative border-4 border-ink bg-white p-3 shadow-[10px_10px_0_#050505]">
+                        <div class="absolute inset-0 dots opacity-50"></div><img src="images/classic.png"
+                            alt="Spydy's classic drop pose"
+                            class="hero relative mx-auto h-[340px] w-full object-contain sm:h-[470px]">
+                    </div><span
+                        class="absolute -bottom-4 -left-4 rotate-[-9deg] border-3 border-ink bg-hero px-4 py-2 text-xl font-black uppercase shadow-[4px_4px_0_#050505]">THWIP!</span>
+                </div>
+            </div>
+        </section>
+        <section class="slash-top relative bg-ink px-5 py-20 text-white sm:px-10 sm:py-28">
+            <div class="reveal relative mx-auto max-w-5xl">
+                <p class="mb-3 text-center text-xs font-bold uppercase tracking-[.2em] text-hero">A preview from your
+                    desktop</p>
+                <h2 class="display mb-10 text-center text-5xl uppercase sm:text-6xl">Ready for the drop?</h2>
+                <div class="panel relative overflow-hidden bg-ink p-5 sm:p-10">
+                    <div
+                        class="absolute -bottom-44 left-1/2 h-[500px] w-[700px] -translate-x-1/2 rounded-full bg-hero opacity-80 blur-3xl">
+                    </div>
+                    <div class="relative mx-auto max-w-sm border-2 border-white bg-ink p-5 shadow-[7px_7px_0_#e11d2e]">
+                        <div class="mb-5 flex items-center gap-3"><img src="images/logo.png"
+                                class="h-8 w-8 border border-white" alt=""><span class="font-bold">Pick your hero</span>
+                        </div>
+                        <div class="mb-5 grid grid-cols-3 gap-2">
+                            <div class="flex h-16 items-center justify-center border-2 border-hero"><img
+                                    src="images/classic.png" class="h-14 object-contain" alt=""></div>
+                            <div class="grid h-16 place-items-center border border-white text-xl">+</div>
+                            <div class="grid h-16 place-items-center border border-white text-xl">+</div>
+                        </div>
+                        <p class="mb-2 text-[10px] font-bold uppercase tracking-[.2em]">Schedule</p>
+                        <div class="mb-5 flex items-center gap-2"><span
+                                class="border border-white px-3 py-2 font-mono">08</span><b>:</b><span
+                                class="border border-white px-3 py-2 font-mono">00</span><span
+                                class="ml-auto border border-white px-2 py-2 text-xs font-bold">AM</span></div><button
+                            class="w-full border-2 border-white bg-hero py-3 text-sm font-bold uppercase">Set
+                            reminder</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="relative px-5 py-20 sm:px-10 sm:py-28">
+            <div class="web"></div>
+            <div class="relative mx-auto max-w-6xl">
+                <p class="text-center text-xs font-bold uppercase tracking-[.2em] text-hero">Three panels. One routine.
+                </p>
+                <h2 class="display mb-12 text-center text-5xl uppercase sm:text-6xl">How it works</h2>
+                <div class="grid gap-7 md:grid-cols-3">
+                    <article class="reveal panel bg-white p-7"><span class="num">1</span>
+                        <h3 class="display mt-7 text-3xl uppercase">Install</h3>
+                        <p class="mt-3 font-medium leading-relaxed">Download the build for your OS, then get ready for a
+                            better kind of interruption.</p>
+                    </article>
+                    <article class="reveal panel bg-hero p-7" style="transition-delay:.1s"><span
+                            class="num bg-white">2</span>
+                        <h3 class="display mt-7 text-3xl uppercase">Set a reminder</h3>
+                        <p class="mt-3 font-medium leading-relaxed">Pick a hero, a message or preset, and a time. Repeat
+                            it daily if you want.</p>
+                    </article>
+                    <article class="reveal panel bg-ink p-7 text-white" style="transition-delay:.2s"><span
+                            class="num">3</span>
+                        <h3 class="display mt-7 text-3xl uppercase">They drop in</h3>
+                        <p class="mt-3 font-medium leading-relaxed">At the set time, full-screen, with your message and
+                            a line of their own.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+        <section id="platforms" class="slash-bottom bg-hero px-5 py-20 sm:px-10 sm:py-28">
+            <div class="reveal mx-auto max-w-6xl">
+                <p class="text-center text-xs font-bold uppercase tracking-[.2em]">Choose your launchpad</p>
+                <h2 class="display mb-12 text-center text-5xl uppercase sm:text-6xl">Get the app</h2>
+                <div class="mx-auto grid max-w-3xl gap-6 sm:grid-cols-2">
+                    <article class="card flex flex-col items-center bg-white p-7 text-center">
+                        <div class="mb-5 grid h-14 w-14 place-items-center border-3 border-ink bg-hero"><img
+                                src="images/windows.jpg" alt="Windows"
+                                class="h-9 w-9 rounded-md bg-white object-contain p-1"></div>
+                        <h3 class="display text-3xl uppercase">Windows</h3>
+                        <p class="mb-6 mt-2 text-sm font-medium">.exe installer, 64-bit</p><a
+                            href="https://github.com/khushichopra28/the-reminder-you-need/releases/latest/download/Spydy-Setup.exe"
+                            class="cta mt-auto w-full bg-hero py-3 text-sm font-bold uppercase text-white">Download</a>
+                    </article>
+                    <article class="card flex flex-col items-center bg-white p-7 text-center">
+                        <div class="mb-5 grid h-14 w-14 place-items-center border-3 border-ink bg-hero"><img
+                                src="images/apple.jpg" alt="macOS"
+                                class="h-9 w-9 rounded-md bg-white object-contain p-1"></div>
+                        <h3 class="display text-3xl uppercase">macOS</h3>
+                        <p class="mb-6 mt-2 text-sm font-medium">.dmg, Apple Silicon &amp; Intel</p><a
+                            href="https://github.com/khushichopra28/the-reminder-you-need/releases/latest/download/Spydy.dmg"
+                            class="cta mt-auto w-full bg-hero py-3 text-sm font-bold uppercase text-white">Download</a>
+                    </article>
+                </div>
+            </div>
+        </section>
+        <section class="relative bg-[#faf5f4] px-5 py-14 sm:px-10 sm:py-18">
+            <div class="dots absolute inset-0 opacity-30"></div>
+            <div class="reveal relative mx-auto max-w-3xl">
+                <!-- Security Warning Notice Card -->
+                <div class="rounded-3xl border border-rose-100/90 bg-[#fff1f2] p-6 shadow-[0_6px_24px_rgba(180,50,60,0.06)] sm:p-8">
+                    <div class="flex items-start gap-4">
+                        <div class="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-rose-200/70 text-hero">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+                                <line x1="12" y1="9" x2="12" y2="13"/>
+                                <line x1="12" y1="17" x2="12.01" y2="17"/>
+                            </svg>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="text-xl font-bold text-[#4a1215] sm:text-2xl">Getting a security warning?</h3>
+                            <p class="mt-2 text-sm leading-relaxed text-[#632428] sm:text-base">
+                                Spydy is 100% safe, clean, and open source. Because it’s an indie, community-built project and not yet registered with a paid developer certificate, Windows and macOS will flag it with a standard warning when first opened. This is completely normal for free software and not a sign that anything is wrong.
+                            </p>
+                            <div class="mt-4 space-y-2.5 border-t border-rose-200/60 pt-4 text-sm leading-relaxed text-[#632428] sm:text-base">
+                                <p>
+                                    <strong class="font-semibold text-[#4a1215]">Windows:</strong> If Windows shows <em>“Windows protected your PC,”</em> click <strong class="font-semibold text-[#4a1215]">More info</strong>, then click <strong class="font-semibold text-hero">Run anyway</strong> to proceed.
+                                </p>
+                                <p>
+                                    <strong class="font-semibold text-[#4a1215]">macOS:</strong> If your Mac blocks the app from opening, go to <strong class="font-semibold text-[#4a1215]">System Settings → Privacy &amp; Security</strong>, scroll down to the <em>Security</em> section, and click <strong class="font-semibold text-hero">Open Anyway</strong> to bypass it.
+                                </p>
+                            </div>
+                            <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-rose-200/60 pt-4 text-xs text-[#7d3237] sm:text-sm">
+                                <p>
+                                    Facing any problems? Reach out on <a href="https://www.instagram.com/_.khushichopra_/?hl=en" target="_blank" rel="noopener noreferrer" class="font-semibold text-hero hover:underline">Instagram</a>
+                                </p>
+                                <a href="manual.html" class="text-[#7d3237] hover:text-[#4a1215] hover:underline">View Manual &amp; FAQs →</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="px-5 py-20 sm:px-10 sm:py-28">
+            <div class="reveal mx-auto max-w-5xl">
+                <p class="mb-3 text-center text-xs font-bold uppercase tracking-[.2em] text-hero">Click to relive the
+                    drop</p>
+                <h2 class="display mb-9 text-center text-5xl uppercase sm:text-6xl">See it in action</h2>
+                <div class="panel bg-ink p-2 sm:p-4"><video class="w-full border-2 border-white" autoplay loop muted
+                        playsinline controls>
+                        <source src="images/done.mp4" type="video/mp4">
+                    </video></div>
+            </div>
+        </section>
+    </main>
+    <footer class="footer px-5 py-16 text-center text-white">
+        <div class="mx-auto max-w-4xl">
+            <p class="display text-4xl uppercase sm:text-5xl">Contribute, fork, or say hi</p>
+            <p class="mx-auto mt-4 max-w-lg font-medium">Spydy is free and open source under the MIT License. Help make
+                wellness reminders more fun.</p>
+            <div class="mt-8 flex justify-center gap-4 sm:gap-6"><a href="https://github.com/khushichopra28/the-reminder-you-need"
+                    target="_blank" rel="noopener noreferrer" class="cta bg-white px-4 py-3 font-bold text-ink">GitHub</a><a
+                    href="mailto:khushi.mahaveer.chopra@gmail.com"
+                    class="cta bg-hero px-4 py-3 font-bold text-white">Email</a><a
+                    href="https://www.instagram.com/_.khushichopra_/?hl=en" target="_blank" rel="noopener noreferrer"
+                    class="cta bg-white px-4 py-3 font-bold text-ink">Instagram</a></div>
+            <p class="mt-10 text-xs font-bold uppercase tracking-[.18em]">MIT Licensed · Built with Electron</p>
+        </div>
+    </footer>
+    <script>(function () { var ua = navigator.userAgent || navigator.platform || '', os = 'windows'; if (/Mac/i.test(ua)) os = 'mac'; else if (/Win/i.test(ua)) os = 'windows'; var targets = { windows: { href: 'https://github.com/khushichopra28/the-reminder-you-need/releases/latest/download/Spydy-Setup.exe', label: 'Download for Windows', other: 'Also on macOS — scroll down ↓' }, mac: { href: 'https://github.com/khushichopra28/the-reminder-you-need/releases/latest/download/Spydy.dmg', label: 'Download for Mac', other: 'Also on Windows — scroll down ↓' } }; var t = targets[os] || targets.windows, primary = document.getElementById('primaryDownload'), label = document.getElementById('primaryLabel'), other = document.getElementById('otherPlatforms'), header = document.getElementById('headerDownload'); primary.setAttribute('href', t.href); if (t.href.indexOf('#') !== 0) primary.setAttribute('download', ''); label.textContent = t.label; other.textContent = t.other; header.textContent = t.label.replace('Download for ', ''); header.addEventListener('click', function () { window.location.href = t.href }) })(); var o = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); o.unobserve(e.target) } }) }, { threshold: .15 }); document.querySelectorAll('.reveal').forEach(function (e) { o.observe(e) }); document.querySelectorAll('.cta').forEach(function (b) { b.addEventListener('click', function (e) { var r = document.createElement('i'); r.className = 'thwip'; r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px'; document.body.appendChild(r); r.addEventListener('animationend', function () { r.remove() }) }) });</script>
+</body>
+
+</html>
